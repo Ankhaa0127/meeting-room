@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хурлын өрөөний дэлгэцэнд холбогдох заавар</title>
+    <style>
+        :root {
+            --primary: #007aff;
+            --primary-gradient: linear-gradient(135deg, #007aff, #0056b3);
+            --bg: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text: #1d1d1f;
+            --text-secondary: #86868b;
+            --border-radius: 24px;
+        }
+        
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 50%, #e8e8ed 0%, #f5f5f7 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            padding: 35px 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        
+        .header { text-align: center; margin-bottom: 30px; }
+        h2 { margin: 0 0 8px 0; font-weight: 600; font-size: 24px; letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; font-weight: 400; transition: all 0.3s; }
+        
+        .step { display: none; }
+        .step.active { display: block; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .option-card {
+            background: #ffffff;
+            border: 2px solid #e8e8ed;
+            padding: 22px;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.25s ease;
+        }
+        .option-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.04); border-color: #d2d2d7; }
+        .option-card.selected { border-color: var(--primary); background: #f2f7ff; }
+        .option-icon { font-size: 28px; }
+        .option-info { display: flex; flex-direction: column; }
+        .option-title { font-weight: 600; font-size: 16px; margin-bottom: 2px; }
+        .option-desc { font-size: 13px; color: var(--text-secondary); }
+        
+        .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .device-btn {
+            background: #ffffff;
+            border: 2px solid #e8e8ed;
+            padding: 20px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .device-btn:hover { border-color: #d2d2d7; background: #fafafa; }
+        .device-btn.selected { border-color: var(--primary); background: #f2f7ff; color: var(--primary); font-weight: 600; }
+        
+        .instruction-box {
+            background: #f5f5f7;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 1px solid #e8e8ed;
+        }
+        .instruction-box ol { margin: 0; padding-left: 20px; }
+        .instruction-box li { margin-bottom: 14px; line-height: 1.6; font-size: 15px; color: #333333; }
+        .instruction-box li:last-child { margin-bottom: 0; }
+        
+        .badge-box {
+            background: #ffffff;
+            border: 1px dashed #007aff;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        .badge { background: #e3f2fd; color: #007aff; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-family: monospace; }
+        
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #24292e;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+        .download-link:hover { background: #111; }
+        
+        .btn-group { display: flex; gap: 12px; }
+        button.nav-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button.next { background: var(--primary-gradient); color: white; box-shadow: 0 4px 12px rgba(0,122,255,0.2); }
+        button.next:hover { opacity: 0.9; transform: translateY(-1px); }
+        button.next:disabled { background: #d2d2d7; color: #86868b; box-shadow: none; cursor: not-allowed; transform: none; }
+        button.prev { background: #e8e8ed; color: var(--text); }
+        button.prev:hover { background: #d2d2d7; }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Smart Meeting Room</h2>
+        <div class="subtitle" id="wizard-subtitle">Хэрэглэгчийн төрлөө сонгоно уу</div>
+    </div>
+
+    <div class="step active" id="step-1">
+        <div class="option-card" onclick="selectUserType('guest')">
+            <div class="option-icon">👋</div>
+            <div class="option-info">
+                <span class="option-title">Би Зочин</span>
+                <span class="option-desc">Компанийн гадны зочин, харилцагч</span>
+            </div>
+        </div>
+        <div class="option-card" onclick="selectUserType('staff')">
+            <div class="option-icon">🏢</div>
+            <div class="option-info">
+                <span class="option-title">Би Ажилтан</span>
+                <span class="option-desc">Приус Центрийн үндсэн ажилтан</span>
+            </div>
+        </div>
+        <div class="btn-group" style="margin-top: 25px;">
+            <button class="nav-btn next" onclick="goToStep(2)" id="next-to-step2" disabled>Үргэлжлүүлэх</button>
+        </div>
+    </div>
+
+    <div class="step" id="step-2">
+        <p style="text-align: center; margin-bottom: 20px; font-size: 15px;">Та ямар төхөөрөмж ашиглаж байна вэ?</p>
+        <div class="device-grid">
+            <button class="device-btn" onclick="selectDevice('mac', this)">💻 Macbook</button>
+            <button class="device-btn" onclick="selectDevice('win', this)">🪟 Windows</button>
+            <button class="device-btn" onclick="selectDevice('android', this)">🤖 Android утас</button>
+            <button class="device-btn" onclick="selectDevice('ios', this)">📱 iPhone / iPad</button>
+        </div>
+        <div class="btn-group">
+            <button class="nav-btn prev" onclick="goToStep(1)">Буцах</button>
+            <button class="nav-btn next" onclick="goToStep(3)" id="next-to-step3" disabled>Дараах заавар</button>
+        </div>
+    </div>
+
+    <div class="step" id="step-3">
+        <div class="instruction-box" id="final-instruction">
+            </div>
+        <div class="btn-group">
+            <button class="nav-btn prev" onclick="goToStep(2)">Буцах</button>
+            <button class="nav-btn next" onclick="resetWizard()" style="background: linear-gradient(135deg, #34c759, #28a745); box-shadow: 0 4px 12px rgba(52,199,89,0.2);">Ойлголоо, дуусгах</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let userType = '';
+    let deviceType = '';
+    
+    function selectUserType(type) {
+        userType = type;
+        document.querySelectorAll('#step-1 .option-card').forEach((card, index) => {
+            card.classList.remove('selected');
+            if((type === 'guest' && index === 0) || (type === 'staff' && index === 1)) card.classList.add('selected');
+        });
+        document.getElementById('next-to-step2').disabled = false;
+    }
+
+    function selectDevice(device, buttonElement) {
+        deviceType = device;
+        document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('selected'));
+        buttonElement.classList.add('selected');
+        document.getElementById('next-to-step3').disabled = false;
+        generateInstruction();
+    }
+
+    function goToStep(stepNumber) {
+        document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+        document.getElementById(`step-${stepNumber}`).classList.add('active');
+        
+        const subtitle = document.getElementById('wizard-subtitle');
+        if(stepNumber === 1) subtitle.innerText = "Хэрэглэгчийн төрлөө сонгоно уу";
+        if(stepNumber === 2) subtitle.innerText = "Төхөөрөмжөө сонгоно уу";
+        if(stepNumber === 3) subtitle.innerText = "Холболтын алхмууд";
+    }
+
+    function generateInstruction() {
+        const box = document.getElementById('final-instruction');
+        let html = '';
+        
+        // 1. ҮНДСЭН БЭЛТГЭЛ АЛХАМ
+        html += `<div style="margin-bottom: 15px; font-weight: 600; font-size: 16px; color: #007aff;">⚙️ 1. Үндсэн бэлтгэл алхам</div><ol style="margin-bottom: 25px;">`;
+        
+        if (deviceType === 'win') {
+            html += `<li>Хурлын өрөөний том дэлгэцийн <strong>Settings -> Hotspot</strong> цэс рүү орж Hotspot-ыг асаана. (Энэ нь залгах Dongle-д сүлжээ өгөхөд зориулагдсан).</li>`;
+        } 
+        else if (userType === 'guest') {
+            html += `<li>Хурлын өрөөний том дэлгэцийн <strong>Settings -> Hotspot</strong> цэс рүү орж Hotspot-ыг асаана.</li>`;
+            html += `<li>Та өөрийн төхөөрөмжийн Wi-Fi-ийг асааж, дэлгэцийн Hotspot-д холбогдоно уу:
+                        <div class="badge-box">
+                            Нэр: <span class="badge">whiteboard</span><br>
+                            Нууц үг: <span class="badge">PCguest</span>
+                        </div>
+                     </li>`;
+        } 
+        else {
+            html += `<li>Дэлгэц дээр <span class="badge" style="background:#34c759; color:white;">Settings-Wifi-Priuscenter</span> сүлжээг сонгоно.</li>`;
+            html += `<li>Өөрийн төхөөрөмжийг <span class="badge" style="background:#34c759; color:white;">PriusCenter</span> Wi-Fi сүлжээнд холбоно уу.</li>`;
+        }
+        html += `</ol>`;
+        
+        // 2. ДЭЛГЭЦ РҮҮ ХОЛБОГДОХ ХЭСЭГ
+        html += `<div style="margin-bottom: 15px; font-weight: 600; font-size: 16px; color: #007aff;">📺 2. Дэлгэц рүү дүрсээ шидэх</div><ol>`;
+        
+        if (deviceType === 'win') {
+            html += `
+                <li>Ширээн дээр байгаа <strong>Утасгүй Dongle (дамжуулагч)</strong>-ийг нөүтбүүкнийхээ USB порт руу залгана.</li>
+                <li><strong>Программ ажиллуулах:</strong>
+                    <ul style="padding-left: 20px; margin: 5px 0 10px 0; font-size: 14px; color: #555;">
+                        <li><strong>Анх удаа холбож байгаа бол:</strong> Dongle доторх <span class="badge" style="background:#e8e8ed; color:#1d1d1f;">Client.exe</span> программыг олж ажиллуулна.</li>
+                        <li><strong>Өмнө нь холбогдож байсан бол:</strong> Программыг дахин ажиллуулах шаардлагагүй, шууд дараагийн алхам руу шилжинэ.</li>
+                    </ul>
+                </li>
+                <li>Dongle-ийн гэрэл анивчиж байгаад <strong>тогтмол ногоон</strong> болж асахыг хүлээнэ.</li>
+                <li>Ногоон гэрэл асангуут Dongle дээрх <strong>үндсэн товчийг</strong> нэг удаа дарж холбогдоно.</li>
+            `;
+        } else if (deviceType === 'mac') {
+            html += `
+                <li>Macbook-ийн баруун дээд буланд байх <strong>Control Center</strong> дүрс дээр дарна.</li>
+                <li><strong>Screen Mirroring</strong> цэсийг сонгоно.</li>
+                <li>Жагсаалтаас <strong>"AS-rk3588t"</strong> гэсэн дэлгэцийг сонгож холбогдоно.</li>
+            `;
+        } else if (deviceType === 'ios') {
+            html += `
+                <li>iPhone/iPad-ийнхөө баруун дээд өнцгөөс доош шударч <strong>Control Center</strong>-ийг нээнэ.</li>
+                <li><strong>Screen Mirroring</strong> (Давхар квадратын дүрс) дээр дарна.</li>
+                <li>Жагсаалтаас <strong>"AS-rk3588t"</strong> дэлгэцийг сонгоно.</li>
+            `;
+        } else if (deviceType === 'android') {
+            html += `
+                <li>Утасныхаа Play Store-оос <strong>TranScreen</strong> аппликейшнийг хайж суулгана.<br>
+                    <a href="https://play.google.com/store/apps/details?id=com.toofifi.mobile" target="_blank" class="download-link">🤖 Google Play-ээс татах</a>
+                </li>
+                <li>Аппликейшнийг нээхэд <strong>"Device list"</strong> хэсэгт <strong>tranScreen-89316</strong> сонгож <strong>Start cast</strong> даран холбогдоно.</li>
+            `;
+        }
+        
+        html += '</ol>';
+        box.innerHTML = html;
+    }
+
+    function resetWizard() {
+        userType = '';
+        deviceType = '';
+        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('next-to-step2').disabled = true;
+        document.getElementById('next-to-step3').disabled = true;
+        goToStep(1);
+    }
+</script>
+
+</body>
+</html>
